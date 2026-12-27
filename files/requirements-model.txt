@@ -1,0 +1,3 @@
+# Keep this aligned with requirements.txt: joblib model files are version-sensitive.
+scikit-learn==1.8.0
+joblib>=1.4,<2.0

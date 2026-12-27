@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create account - VITAL AI</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card">
+      <a class="auth-brand" href="./">VITAL <span>AI</span></a>
+      <h1>Create your account</h1>
+      <p>Patients need the ID and code given by the clinic.</p>
+      <form class="auth-form" id="authForm">
+        <fieldset class="auth-roles">
+          <legend>I am a</legend>
+          <label><input type="radio" name="role" value="patient" checked /><span>Patient</span></label>
+          <label><input type="radio" name="role" value="doctor" /><span>Doctor</span></label>
+        </fieldset>
+        <div class="auth-group" data-role="doctor" hidden>
+          <label>Your name<input name="display_name" maxlength="150" autocomplete="name" required /></label>
+          <label>Speciality<input name="specialty" maxlength="120" placeholder="For example: Cardiologist" required /></label>
+          <label>Qualification (optional)<input name="qualification" maxlength="150" placeholder="For example: MBBS, MD" /></label>
+          <label>Doctor access code<input name="doctor_invite_code" type="password" autocomplete="off" required /><span class="auth-hint">The DOCTOR_INVITE_CODE set on the server.</span></label>
+        </div>
+        <div class="auth-group" data-role="patient">
+          <label>Patient ID<input name="patient_id" maxlength="64" autocomplete="off" required /></label>
+          <label>One-time registration code<input name="registration_code" maxlength="128" autocomplete="off" required /></label>
+        </div>
+        <label>Email<input name="email" type="email" maxlength="254" autocomplete="username" required /></label>
+        <label>Password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /><span class="auth-hint">At least 12 characters.</span></label>
+        <label>Confirm password<input name="confirm_password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /></label>
+        <button class="primary-button" type="submit">Create account</button>
+        <p class="auth-status" id="authStatus" role="alert"></p>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

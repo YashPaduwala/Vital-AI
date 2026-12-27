@@ -1,0 +1,135 @@
+{
+  "task": "Predict the dataset-supplied Condition label from the nine biomarker columns.",
+  "clinical_use": "Not a diagnosis, medical decision tool, or heart-disease predictor.",
+  "evaluation_limitations": "Evaluation uses a held-out fold from the same CSV, which has no patient IDs for person-level grouping. Supplied labels may be derived from biomarker values, so strong performance measures label reproduction only and is not independent or clinical validation. The very high held-out score is not clinical validation and may reflect how the dataset labels were generated from the biomarker features.",
+  "dataset_rows": 25000,
+  "unique_biomarker_profiles": 25000,
+  "train_rows": 16666,
+  "test_rows": 8334,
+  "random_state": 42,
+  "stratified_test_split": 0.33336,
+  "validation_method": "One 3-fold stratified grouped holdout fold; hyperparameters selected with 3-fold stratified grouped cross-validation on the training partition. Identical biomarker profiles are kept in the same fold.",
+  "cross_validation": {
+    "folds": 3,
+    "search_iterations": 3,
+    "selection_metric": "balanced_accuracy",
+    "best_balanced_accuracy_mean": 1.0,
+    "best_balanced_accuracy_std": 0.0
+  },
+  "class_counts": {
+    "Anemia": 868,
+    "Diabetes": 3052,
+    "Fit": 18000,
+    "High_Cholesterol": 1323,
+    "Hypertension": 1757
+  },
+  "test_class_counts": {
+    "Anemia": 290,
+    "Diabetes": 1017,
+    "Fit": 6000,
+    "High_Cholesterol": 441,
+    "Hypertension": 586
+  },
+  "majority_class_baseline_accuracy": 0.72,
+  "test_majority_class_baseline_accuracy": 0.7199424046076314,
+  "accuracy": 1.0,
+  "balanced_accuracy": 1.0,
+  "macro_f1": 1.0,
+  "per_class": {
+    "Anemia": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 290
+    },
+    "Diabetes": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1017
+    },
+    "Fit": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6000
+    },
+    "High_Cholesterol": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 441
+    },
+    "Hypertension": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 586
+    }
+  },
+  "confusion_matrix_labels": [
+    "Anemia",
+    "Diabetes",
+    "Fit",
+    "High_Cholesterol",
+    "Hypertension"
+  ],
+  "confusion_matrix": [
+    [
+      290,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1017,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      6000,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      441,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      586
+    ]
+  ],
+  "features": [
+    "Blood_glucose",
+    "HbA1C",
+    "Systolic_BP",
+    "Diastolic_BP",
+    "LDL",
+    "HDL",
+    "Triglycerides",
+    "Haemoglobin",
+    "MCV"
+  ],
+  "target": "Condition",
+  "model": "ExtraTreesClassifier",
+  "model_selection": "RandomizedSearchCV",
+  "best_parameters": {
+    "n_estimators": 120,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "max_depth": null
+  },
+  "scikit_learn_version": "1.8.0"
+}

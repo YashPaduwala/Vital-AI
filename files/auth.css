@@ -1,0 +1,55 @@
+.auth-page [hidden], #signInLink[hidden], #signOutBtn[hidden] { display: none !important; }
+#signInLink, #signOutBtn { width: auto; padding: 0 13px; font-size: 14px; text-decoration: none; }
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.auth-card { width: 100%; max-width: 420px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 30px 28px; box-shadow: 0 12px 32px rgba(36, 55, 70, 0.08); }
+.auth-brand { font-weight: 800; letter-spacing: 1.5px; font-size: 20px; text-decoration: none; color: var(--navy); }
+.auth-brand span { color: var(--blue); }
+.auth-card h1 { font-size: 24px; margin: 18px 0 4px; }
+.auth-card > p { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+.auth-form, .auth-group { display: grid; gap: 14px; }
+.auth-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+.auth-form input { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 9px; padding: 0 12px; font: inherit; color: var(--navy); background: #fff; }
+.auth-form input:focus-visible, .auth-roles input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.auth-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; padding: 0; margin: 0; }
+.auth-roles legend { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.auth-roles label { position: relative; }
+.auth-roles input { position: absolute; opacity: 0; width: 1px; min-height: 0; }
+.auth-roles span { display: grid; place-items: center; min-height: 42px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+.auth-roles input:checked + span { border-color: var(--blue); background: var(--blue); color: #fff; }
+.auth-form button { min-height: 44px; justify-content: center; }
+.auth-hint { color: var(--muted); font-weight: 400; font-size: 12px; }
+.auth-status { min-height: 20px; margin: 0; font-size: 13px; color: var(--red); }
+.auth-switch { text-align: center; margin: 18px 0 0; font-size: 14px; }
+.auth-switch a { color: var(--blue); font-weight: 700; }
+@media (max-width: 600px) {
+  .topbar.hero { flex-wrap: wrap; height: auto; min-height: 0; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+  .topbar.hero .top-actions { flex-wrap: wrap; }
+  #signInLink, #signOutBtn { font-size: 12px; padding: 0 10px; white-space: nowrap; }
+  #addPatientBtn { white-space: nowrap; }
+}
+
+/* Signed-in screens: doctor directory and saved reports */
+#doctorsNav[hidden], #saveReportBlock[hidden], #saveReportPatientLabel[hidden], #myProfilePanel[hidden], #myReportsPanel[hidden] { display: none !important; }
+#reportsPage > [hidden] { display: none !important; }
+.doctor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+.doctor-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 13px; overflow-wrap: anywhere; }
+.doctor-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.doctor-card h3 { margin: 0; font-size: 16px; }
+.doctor-specialty { color: var(--blue); font-weight: 700; }
+.profile-edit-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.profile-edit-form label, .save-report label { display: grid; gap: 5px; font-size: 12px; font-weight: 700; }
+.profile-edit-form input, .profile-edit-form textarea, .save-report select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; color: var(--navy); background: #fff; }
+.profile-edit-form .wide, .profile-edit-form p { grid-column: 1 / -1; margin: 0; }
+.profile-edit-form button { justify-self: start; }
+.save-report { display: grid; gap: 8px; margin: 12px 0; }
+.save-report button { justify-self: start; min-height: 38px; padding: 0 14px; }
+.save-report p { margin: 0; font-size: 12px; color: var(--muted); }
+.record-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.record-actions button, .saved-report button { padding: 7px 12px; }
+.saved-report { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.saved-report header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+.saved-report header span { color: var(--muted); }
+.saved-report header button { margin-left: auto; }
+.saved-report dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0 0; }
+.saved-report dt { color: var(--muted); font-size: 11px; }
+.saved-report dd { margin: 0; font-weight: 700; }

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in - VITAL AI</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card">
+      <a class="auth-brand" href="./">VITAL <span>AI</span></a>
+      <h1>Sign in</h1>
+      <p>Open your private records.</p>
+      <form class="auth-form" id="authForm">
+        <fieldset class="auth-roles">
+          <legend>I am a</legend>
+          <label><input type="radio" name="role" value="patient" checked /><span>Patient</span></label>
+          <label><input type="radio" name="role" value="doctor" /><span>Doctor</span></label>
+        </fieldset>
+        <label>Email<input name="email" type="email" maxlength="254" autocomplete="username" required /></label>
+        <label>Password<input name="password" type="password" maxlength="128" autocomplete="current-password" required /></label>
+        <button class="primary-button" type="submit">Sign in</button>
+        <p class="auth-status" id="authStatus" role="alert"></p>
+      </form>
+      <p class="auth-switch">New here? <a href="signup.html">Create an account</a></p>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
