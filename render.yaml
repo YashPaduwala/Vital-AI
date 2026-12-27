@@ -19,15 +19,15 @@ services:
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        value: "3306"
+        value: "5432"
       - key: DB_NAME
-        value: vital_ai
+        value: defaultdb
       - key: DB_USER
         sync: false
       - key: DB_PASSWORD
         sync: false
       - key: DB_SSL_CA
-        sync: false
+        value: /etc/secrets/ca.pem
       - key: DOCTOR_INVITE_CODE
         generateValue: true
       - key: RATE_LIMIT_STORAGE_URI

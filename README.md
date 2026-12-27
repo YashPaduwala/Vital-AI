@@ -2,11 +2,11 @@
 
 ## Deploy the Flask API on Render
 
-The repository includes `render.yaml` for the Flask API. In Render, choose **New > Blueprint**, connect this repository, and select `render.yaml`. Render will create the web service and generate private Flask and doctor-invite secrets. The app currently requires MySQL; provide `DB_HOST`, `DB_USER`, and `DB_PASSWORD` from a MySQL provider that allows connections from Render. Set `DB_SSL_CA` to the provider's trusted CA certificate path when required. Render's managed database product is PostgreSQL, which this app does not currently use.
+The repository includes `render.yaml` for the Flask API on Render's free web service plan. Connect this repository as a Blueprint. The API uses PostgreSQL; set `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD` from Aiven. The Blueprint uses Aiven's default database name, `defaultdb`. Upload Aiven's CA certificate as a Render secret file named `ca.pem`; the Blueprint points `DB_SSL_CA` to `/etc/secrets/ca.pem`. Run `files/schema.sql` in Aiven's `defaultdb` before using account and patient features. Keep all credentials in Render environment settings, not GitHub.
 
-After the service deploys, copy its `https://...onrender.com` URL into the GitHub repository variable `VITAL_API_BASE_URL` under **Settings > Secrets and variables > Actions > Variables**, then rerun the Pages workflow. The Blueprint already allows the current Pages origin for credentialed API calls. Because Pages and the Render URL are separate sites, browser cookie policies can affect sign-in; use the app's HTTPS and `SameSite=None` configuration, and verify login in the browser after deployment.
+After the service deploys, copy its `https://...onrender.com` URL into the GitHub repository variable `VITAL_API_BASE_URL` under **Settings > Secrets and variables > Actions > Variables**, then rerun the Pages workflow. The Blueprint allows the current Pages origin for credentialed API calls and uses HTTPS cross-site cookies.
 
-VITAL AI is a Flask application with a static browser frontend, MySQL-backed account and patient features, and an anonymous public dataset preview.
+VITAL AI is a Flask application with a static browser frontend, PostgreSQL-backed account and patient features, and an anonymous public dataset preview.
 
 ## GitHub Pages
 

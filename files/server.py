@@ -17,12 +17,13 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import joblib
-import mysql.connector
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 from dotenv import load_dotenv
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask import Flask, abort, g, jsonify, request, send_from_directory, session
-from mysql.connector import Error as MySQLError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 
@@ -103,35 +104,35 @@ def connect_database():
     ssl_ca = os.getenv("DB_SSL_CA", "").strip()
     if not ssl_ca and db_host.lower() not in local_hosts:
         raise DatabaseUnavailable(
-            "Set DB_SSL_CA to the MySQL server's trusted CA certificate for remote database connections."
+            "Set DB_SSL_CA to the PostgreSQL server's trusted CA certificate for remote database connections."
         )
 
     try:
         options = {
             "host": db_host,
-            "port": int(os.getenv("DB_PORT", "3306")),
-            "database": os.environ["DB_NAME"],
+            "port": int(os.getenv("DB_PORT", "5432")),
+            "dbname": os.environ["DB_NAME"],
             "user": os.environ["DB_USER"],
             "password": os.environ["DB_PASSWORD"],
-            "connection_timeout": 5,
-            "charset": "utf8mb4",
+            "connect_timeout": 5,
         }
         if ssl_ca:
             ca_path = Path(ssl_ca).expanduser()
             if not ca_path.is_absolute():
                 ca_path = ROOT / ca_path
             if not ca_path.is_file():
-                raise DatabaseUnavailable("DB_SSL_CA must point to an existing MySQL CA certificate file.")
+                raise DatabaseUnavailable("DB_SSL_CA must point to an existing PostgreSQL CA certificate file.")
             options.update(
-                ssl_ca=str(ca_path.resolve()),
-                ssl_verify_cert=True,
-                ssl_verify_identity=True,
+                sslmode="verify-full",
+                sslrootcert=str(ca_path.resolve()),
             )
-        return mysql.connector.connect(**options)
+        else:
+            options["sslmode"] = "disable"
+        return psycopg.connect(**options)
     except DatabaseUnavailable:
         raise
-    except (MySQLError, ValueError) as error:
-        raise DatabaseUnavailable("Could not connect to MySQL. Check the server and .env settings.") from error
+    except (psycopg.Error, ValueError) as error:
+        raise DatabaseUnavailable("Could not connect to PostgreSQL. Check the server and .env settings.") from error
 
 
 @contextmanager
@@ -139,14 +140,14 @@ def database_cursor() -> Iterator[tuple[Any, Any]]:
     connection = connect_database()
     cursor = None
     try:
-        cursor = connection.cursor(dictionary=True)
+        cursor = connection.cursor(row_factory=dict_row)
         yield connection, cursor
         connection.commit()
     except Exception:
         try:
             connection.rollback()
-        except MySQLError:
-            app.logger.exception("MySQL transaction rollback failed")
+        except psycopg.Error:
+            app.logger.exception("PostgreSQL transaction rollback failed")
         raise
     finally:
         try:
@@ -343,9 +344,9 @@ def handle_database_unavailable(error):
     return api_error(str(error), 503)
 
 
-@app.errorhandler(MySQLError)
+@app.errorhandler(psycopg.Error)
 def handle_database_error(error):
-    app.logger.exception("MySQL request failed")
+    app.logger.exception("PostgreSQL request failed")
     return api_error("The database request failed. Check the server logs for details.", 503)
 
 
@@ -699,7 +700,7 @@ def save_doctor_profile(cursor: Any, user_id: int, profile: dict[str, Any]) -> N
     cursor.execute(
         f"INSERT INTO doctor_profiles (user_id, {', '.join(columns)}) "
         f"VALUES ({', '.join(['%s'] * (len(columns) + 1))}) "
-        f"ON DUPLICATE KEY UPDATE {', '.join(f'{c} = VALUES({c})' for c in columns)}",
+        f"ON CONFLICT (user_id) DO UPDATE SET {', '.join(f'{c} = EXCLUDED.{c}' for c in columns)}",
         (user_id, *[profile[c] for c in columns]),
     )
 
@@ -818,7 +819,7 @@ def join_care_team(patient_id: str):
         if not patient_exists(cursor, patient_id):
             return api_error("No patient with that ID was found.", 404)
         cursor.execute(
-            "INSERT IGNORE INTO doctor_patient_access (doctor_user_id, patient_id) VALUES (%s, %s)",
+            "INSERT INTO doctor_patient_access (doctor_user_id, patient_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
             (g.vital_user["user_id"], patient_id),
         )
     return jsonify({"ok": True})
@@ -850,7 +851,7 @@ def list_reports(patient_id: str):
         return api_error("You can only view your own reports.", 403)
     with database_cursor() as (_, cursor):
         cursor.execute(
-            "SELECT r.report_id, r.markers, UNIX_TIMESTAMP(r.created_at) AS created_ts, r.created_by, u.display_name AS added_by "
+            "SELECT r.report_id, r.markers, EXTRACT(EPOCH FROM r.created_at)::BIGINT AS created_ts, r.created_by, u.display_name AS added_by "
             "FROM lab_reports r LEFT JOIN users u ON u.user_id = r.created_by "
             "WHERE r.patient_id = %s ORDER BY r.created_at DESC, r.report_id DESC",
             (patient_id,),
@@ -890,7 +891,7 @@ def add_report():
             return api_error("Choose one of your own patients.", 403)
         cursor.execute(
             "INSERT INTO lab_reports (patient_id, created_by, markers) VALUES (%s, %s, %s)",
-            (patient_id, user["user_id"], json.dumps(markers)),
+            (patient_id, user["user_id"], Jsonb(markers)),
         )
     return jsonify({"ok": True}), 201
 
@@ -971,7 +972,7 @@ def register():
                 cursor.execute(
                     "SELECT patient_id, name FROM patients "
                     "WHERE patient_id = %s AND registration_code_hash = %s "
-                    "AND registration_code_expires_at > UTC_TIMESTAMP() FOR UPDATE",
+                    "AND registration_code_expires_at > CURRENT_TIMESTAMP FOR UPDATE",
                     (patient_id, code_digest),
                 )
                 patient = cursor.fetchone()
@@ -983,14 +984,14 @@ def register():
                     (patient_id,),
                 )
             cursor.execute(
-                "INSERT INTO users (email, display_name, password_hash, role, patient_id) VALUES (%s, %s, %s, %s, %s)",
+                "INSERT INTO users (email, display_name, password_hash, role, patient_id) VALUES (%s, %s, %s, %s, %s) RETURNING user_id",
                 (email, display_name, password_hash, role, patient_id),
             )
-            user_id = cursor.lastrowid
+            user_id = cursor.fetchone()["user_id"]
             if role == "doctor":
                 save_doctor_profile(cursor, user_id, profile)
-    except MySQLError as error:
-        if error.errno == 1062:
+    except psycopg.Error as error:
+        if error.sqlstate == "23505":
             return api_error("That email or patient account is already registered.", 409)
         raise
 
@@ -1055,7 +1056,7 @@ def database_status():
     with database_cursor() as (_, cursor):
         cursor.execute("SELECT 1 AS connected")
         cursor.fetchone()
-    return jsonify({"connected": True, "database": os.getenv("DB_NAME", "configured MySQL database")})
+    return jsonify({"connected": True, "database": os.getenv("DB_NAME", "configured PostgreSQL database")})
 
 
 @app.get("/api/patients")
@@ -1078,8 +1079,8 @@ def add_patient():
     with database_cursor() as (_, cursor):
         cursor.execute(
             "INSERT INTO patients (patient_id, name, payload, registration_code_hash, registration_code_expires_at) "
-            "VALUES (%s, %s, %s, %s, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY))",
-            (patient_id, name, json.dumps(patient, ensure_ascii=False), digest),
+            "VALUES (%s, %s, %s, %s, CURRENT_TIMESTAMP + INTERVAL '7 days')",
+            (patient_id, name, Jsonb(patient), digest),
         )
         cursor.execute(
             "INSERT INTO doctor_patient_access (doctor_user_id, patient_id) VALUES (%s, %s)",
@@ -1098,10 +1099,10 @@ def issue_registration_code(patient_id: str):
     code, digest = create_registration_code()
     with database_cursor() as (_, cursor):
         cursor.execute(
-            "UPDATE patients p JOIN doctor_patient_access a ON a.patient_id = p.patient_id "
-            "SET p.registration_code_hash = %s, "
-            "p.registration_code_expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY) "
-            "WHERE p.patient_id = %s AND a.doctor_user_id = %s",
+            "UPDATE patients p SET registration_code_hash = %s, "
+            "registration_code_expires_at = CURRENT_TIMESTAMP + INTERVAL '7 days' "
+            "FROM doctor_patient_access a "
+            "WHERE a.patient_id = p.patient_id AND p.patient_id = %s AND a.doctor_user_id = %s",
             (digest, patient_id, g.vital_user["user_id"]),
         )
         if cursor.rowcount == 0:
@@ -1143,20 +1144,19 @@ def import_patients():
                     (doctor_id,),
                 )
             cursor.execute(
-                "DELETE p FROM patients p "
-                "LEFT JOIN users u ON u.patient_id = p.patient_id "
-                "LEFT JOIN doctor_patient_access a ON a.patient_id = p.patient_id "
-                "LEFT JOIN lab_reports r ON r.patient_id = p.patient_id "
-                "WHERE u.user_id IS NULL AND a.patient_id IS NULL AND r.report_id IS NULL"
+                "DELETE FROM patients p "
+                "WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.patient_id = p.patient_id) "
+                "AND NOT EXISTS (SELECT 1 FROM doctor_patient_access a WHERE a.patient_id = p.patient_id) "
+                "AND NOT EXISTS (SELECT 1 FROM lab_reports r WHERE r.patient_id = p.patient_id)"
             )
         cursor.executemany(
             "INSERT INTO patients (patient_id, name, payload) VALUES (%s, %s, %s) "
-            "ON DUPLICATE KEY UPDATE name = VALUES(name), payload = VALUES(payload), updated_at = CURRENT_TIMESTAMP",
-            [(patient_id, name, json.dumps(patient, ensure_ascii=False)) for patient_id, name, patient in patients],
+            "ON CONFLICT (patient_id) DO UPDATE SET name = EXCLUDED.name, payload = EXCLUDED.payload, updated_at = CURRENT_TIMESTAMP",
+            [(patient_id, name, Jsonb(patient)) for patient_id, name, patient in patients],
         )
         if patients:
             cursor.executemany(
-                "INSERT IGNORE INTO doctor_patient_access (doctor_user_id, patient_id) VALUES (%s, %s)",
+                "INSERT INTO doctor_patient_access (doctor_user_id, patient_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
                 [(g.vital_user["user_id"], patient_id) for patient_id, _, _ in patients],
             )
         rows = patients_for(cursor, g.vital_user)
@@ -1196,22 +1196,21 @@ def import_marker_csv():
                 (doctor_id, *ids),
             )
             cursor.execute(
-                "DELETE p FROM patients p "
-                "LEFT JOIN users u ON u.patient_id = p.patient_id "
-                "LEFT JOIN doctor_patient_access a ON a.patient_id = p.patient_id "
-                "LEFT JOIN lab_reports r ON r.patient_id = p.patient_id "
-                "WHERE u.user_id IS NULL AND a.patient_id IS NULL AND r.report_id IS NULL"
+                "DELETE FROM patients p "
+                "WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.patient_id = p.patient_id) "
+                "AND NOT EXISTS (SELECT 1 FROM doctor_patient_access a WHERE a.patient_id = p.patient_id) "
+                "AND NOT EXISTS (SELECT 1 FROM lab_reports r WHERE r.patient_id = p.patient_id)"
             )
         cursor.executemany(
             "INSERT INTO patients (patient_id, name, payload) VALUES (%s, %s, %s) "
-            "ON DUPLICATE KEY UPDATE name = VALUES(name), payload = VALUES(payload), updated_at = CURRENT_TIMESTAMP",
+            "ON CONFLICT (patient_id) DO UPDATE SET name = EXCLUDED.name, payload = EXCLUDED.payload, updated_at = CURRENT_TIMESTAMP",
             [
-                (patient_id, name, json.dumps(patient, ensure_ascii=False))
+                (patient_id, name, Jsonb(patient))
                 for patient_id, name, patient in patients
             ],
         )
         cursor.executemany(
-            "INSERT IGNORE INTO doctor_patient_access (doctor_user_id, patient_id) VALUES (%s, %s)",
+            "INSERT INTO doctor_patient_access (doctor_user_id, patient_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
             [(doctor_id, patient_id) for patient_id, _, _ in patients],
         )
     return jsonify({"imported_count": len(patients), "mode": mode})
