@@ -509,7 +509,7 @@ def static_asset(asset: str):
     if asset not in {
         "app.js", "portal.js", "styles.css", "favicon.svg", "health_markers_cleaned.csv.csv",
         "heart-background.mp4", "heart-background-poster.jpg",
-        "login.html", "signup.html", "auth.js", "auth.css",
+        "login.html", "signup.html", "config.js", "auth.js", "auth.css",
     }:
         abort(404)
     return send_from_directory(ROOT, asset)
