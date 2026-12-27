@@ -30,9 +30,9 @@ jobs:
           VITAL_API_BASE_URL: ${{ vars.VITAL_API_BASE_URL }}
         run: |
           mkdir -p _site
-          cp files/index.html files/login.html files/signup.html files/styles.css files/auth.css files/auth.js files/app.js files/portal.js files/favicon.svg _site/
+          cp files/index.html files/login.html files/signup.html files/styles.css files/auth.css files/auth.js files/app.js files/portal.js files/config.js files/favicon.svg _site/
           cp files/health_markers_cleaned.csv.csv files/heart-background.mp4 files/heart-background-poster.jpg _site/
-          python -c 'import json, os; print("window.VITAL_API_BASE_URL = " + json.dumps(os.getenv("VITAL_API_BASE_URL", "").strip()) + ";")' > _site/config.js
+          python -c 'import json, os, pathlib, re; path = pathlib.Path("_site/config.js"); text = path.read_text(encoding="utf-8"); value = json.dumps(os.getenv("VITAL_API_BASE_URL", "").strip()); text = re.sub(r"window\.VITAL_API_BASE_URL = .*?;", "window.VITAL_API_BASE_URL = " + value + ";", text, count=1); path.write_text(text, encoding="utf-8")'
           touch _site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
