@@ -188,7 +188,9 @@ async function restoreSession() {
     await showSignedInDashboard(user);
   } catch (error) {
     // 401 simply means nobody is signed in, so the public dashboard stays.
-    if (error.status !== 401) showToast(`Could not check sign-in: ${error.message}`);
+    const staticPagesWithoutApi = window.location.hostname.endsWith("github.io")
+      && !String(window.VITAL_API_BASE_URL || "").trim();
+    if (error.status !== 401 && !staticPagesWithoutApi) showToast(`Could not check sign-in: ${error.message}`);
   }
 }
 
