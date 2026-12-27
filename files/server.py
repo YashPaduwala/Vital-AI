@@ -36,6 +36,7 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE=os.getenv("SESSION_COOKIE_SAMESITE", "Lax"),
     SESSION_COOKIE_SECURE=os.getenv("SESSION_COOKIE_SECURE", "1").lower() in {"1", "true", "yes"},
+    SESSION_COOKIE_PARTITIONED=os.getenv("SESSION_COOKIE_PARTITIONED", "0").lower() in {"1", "true", "yes"},
     PERMANENT_SESSION_LIFETIME=60 * 60 * 8,
     MAX_CONTENT_LENGTH=8 * 1024 * 1024,
 )

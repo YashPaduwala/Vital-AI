@@ -14,6 +14,8 @@ services:
         value: "1"
       - key: SESSION_COOKIE_SAMESITE
         value: "None"
+      - key: SESSION_COOKIE_PARTITIONED
+        value: "1"
       - key: CORS_ALLOWED_ORIGINS
         value: https://yashpaduwala.github.io
       - key: DB_HOST
