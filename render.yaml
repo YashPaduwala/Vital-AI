@@ -1,6 +1,7 @@
 services:
   - type: web
     name: vital-ai-api
+    plan: free
     runtime: python
     rootDir: files
     buildCommand: pip install -r requirements-production.txt
