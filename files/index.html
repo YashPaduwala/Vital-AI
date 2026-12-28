@@ -560,7 +560,7 @@
         <span class="message-avatar">V</span>
         <div>
           <h2 class="heart-chat-welcome-title">How can I help with your heart health?</h2>
-          <p id="assistantWelcome">Hello. I can explain common heart-health factors, help you understand measurements, and suggest questions to discuss with a clinician. Tell me what you would like to understand. I can't identify or diagnose heart disease, and this chat is not a substitute for medical care. If you have severe chest pain, severe trouble breathing, fainting, or stroke signs now, call your local emergency number—don't wait for this chat.</p>
+          <p id="assistantWelcome">Ask me about heart health or measurements. I’ll explain them in simple terms.</p>
           <div class="agent-actions">
             <button type="button" data-agent-action="factors">What affects heart health?</button>
             <button type="button" data-agent-action="review">Questions for my clinician</button>
@@ -578,7 +578,6 @@
         <button type="button" data-query="When should I seek urgent medical help?">Urgent help</button>
       </div>
       <div class="agent-ai-controls">
-        <label class="ollama-toggle"><input id="useOllamaAI" type="checkbox" checked /><span>Conversational mode · local Ollama <small>General replies run locally</small></span></label>
         <label class="assistant-language-label" for="assistantLanguage">Reply / speech language
           <select id="assistantLanguage">
             <option value="auto">Auto-detect</option>
@@ -587,8 +586,7 @@
           </select>
         </label>
       </div>
-      <small id="assistantModeStatus" class="agent-composer-note" role="status" aria-live="polite">General health information only. Do not share names, patient IDs, or other identifying details.</small>
-      <small class="agent-composer-note">Local AI replies may be inaccurate and are not medical advice. Avoid sharing names or other identifying details.</small>
+      <small id="assistantModeStatus" class="agent-composer-note" role="status" aria-live="polite">General health information only. Avoid sharing personal details.</small>
       <small class="agent-composer-note voice-feedback" id="voiceFeedback" role="status" aria-live="polite"></small>
       <div class="composer-row">
         <input id="agentInput" type="text" autocomplete="off" maxlength="500" aria-label="Ask VITAL about heart health" placeholder="Ask about heart health, symptoms, or a measurement..." />

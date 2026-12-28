@@ -3131,7 +3131,7 @@ document.getElementById("agentForm").addEventListener("submit", (event) => {
   assistantTypingIndicator = typing;
   messages.scrollTop = messages.scrollHeight;
 
-  const useOllama = document.getElementById("useOllamaAI").checked;
+  const useOllama = true;
   const useRules = !useOllama || shouldUseLocalRuleEngine(query);
   const language = document.getElementById("assistantLanguage").value;
   if (useRules) assistantConversationHistory = [];
@@ -3180,9 +3180,8 @@ document.getElementById("agentForm").addEventListener("submit", (event) => {
         assistantConversationHistory = assistantConversationHistory.slice(-6);
       }
       const safeReply = escapeHTML(response.reply).replaceAll("\n", "<br>");
-      const ollamaLabel = localizedAgentReply("Local Ollama", "Local Ollama", "स्थानीय Ollama");
       addAgentMessage(
-        `<small class="agent-engine-label">${ollamaLabel} · ${escapeHTML(response.model)}</small><br>${safeReply}`,
+        safeReply,
         "assistant",
         true
       );
@@ -3214,42 +3213,16 @@ document.getElementById("agentInput").addEventListener("input", () => {
   if (agentSpeechActive || assistantTypingIndicator) interruptAssistant();
 });
 
-function updateAssistantModeStatus() {
-  const useOllama = document.getElementById("useOllamaAI").checked;
-  const language = selectedAssistantReplyLanguage();
-  const status = {
-    auto: useOllama
-      ? "Conversational replies use local Ollama in the message language. Patient-record and safety-sensitive questions stay rule-based."
-      : "Ollama is off; general replies use Hinglish. English or Hindi selection sets reply and speech language.",
-    en: useOllama
-      ? "Conversational replies use local Ollama in English. Patient-record and safety-sensitive questions stay rule-based."
-      : "Ollama is off; general replies and speech use English.",
-    hi: useOllama
-      ? "सामान्य बातचीत के जवाब स्थानीय Ollama से हिन्दी में मिलेंगे। मरीज के रिकॉर्ड और सुरक्षा-संबंधी सवाल नियम-आधारित सहायक संभालेगा।"
-      : "Ollama बंद है; सामान्य जवाब और आवाज़ हिन्दी में होंगे।"
-  };
-  document.getElementById("assistantModeStatus").textContent = status[language] || status.auto;
-}
-
-document.getElementById("useOllamaAI").addEventListener("change", (event) => {
-  if (!event.currentTarget.checked) {
-    assistantConversationHistory = [];
-    if (assistantRequestController || assistantTypingIndicator) interruptAssistant();
-  }
-  updateAssistantModeStatus();
-});
-updateAssistantModeStatus();
 document.getElementById("assistantLanguage").addEventListener("change", () => {
   const language = selectedAssistantReplyLanguage();
   const welcome = document.getElementById("assistantWelcome");
   if (welcome) {
     welcome.textContent = language === "en"
-      ? "Hello! I'm VITAL. I can summarize authorized records, explain review flags and missing information, and describe common health terms in plain language. I'm not a clinician and can't diagnose, estimate personal risk, or recommend medicines or doses. Don't wait for this chat if symptoms are severe."
+      ? "Ask me about heart health or measurements. I’ll explain them in simple terms."
       : language === "hi"
-        ? "नमस्ते! मैं VITAL हूँ। मैं अधिकृत रिकॉर्ड का सारांश दे सकती हूँ, समीक्षा संकेत और अनुपलब्ध जानकारी समझा सकती हूँ, और सामान्य स्वास्थ्य शब्द सरल भाषा में बता सकती हूँ। मैं चिकित्सक नहीं हूँ; निदान, व्यक्तिगत जोखिम का अनुमान या दवा/खुराक की सलाह नहीं देती। लक्षण गंभीर हों तो इस चैट का इंतज़ार न करें।"
-        : "Namaste! Main VITAL hoon. Main authorized records ka summary, review prompts aur missing information samjha sakti hoon, aur common health terms ko simple zubaan mein explain kar sakti hoon. Main clinician nahi hoon: diagnosis, personal risk score, ya treatment/dawa ki salah nahi deti. Severe symptoms mein chat ka intezar na karein.";
+        ? "हृदय-स्वास्थ्य या मापों के बारे में पूछें। मैं सरल भाषा में समझाऊँगी।"
+        : "Heart health ya measurements ke baare mein poochhein. Main aasaan shabdon mein samjhaungi.";
   }
-  updateAssistantModeStatus();
   if (speechRecognition) {
     speechRecognition.lang = assistantSpeechInputLanguage();
   }
