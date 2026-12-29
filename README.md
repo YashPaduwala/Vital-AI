@@ -1,5 +1,7 @@
 # VITAL AI
 
+**Try the live demo:** [Open VITAL AI on GitHub Pages](https://yashpaduwala.github.io/Vital-AI/)
+
 ## Deploy the Flask API on Render
 
 The repository includes `render.yaml` for the Flask API on Render's free web service plan. Connect this repository as a Blueprint. The API uses PostgreSQL; set `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD` from Aiven. The Blueprint uses Aiven's default database name, `defaultdb`. Upload Aiven's CA certificate as a Render secret file named `ca.pem`; the Blueprint points `DB_SSL_CA` to `/etc/secrets/ca.pem`. Run `files/schema.sql` in Aiven's `defaultdb` before using account and patient features. Keep all credentials in Render environment settings, not GitHub.
