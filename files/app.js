@@ -3188,8 +3188,17 @@ document.getElementById("agentForm").addEventListener("submit", (event) => {
     } catch (error) {
       if (replySequence !== assistantReplySequence || error.name === "AbortError") return;
       assistantConversationHistory = [];
-      const localReply = generateAgentReply(query);
-      addAgentMessage(localReply, "assistant", true, agentMarkupSpeechText(localReply));
+      const localReply = String(generateAgentReply(query) || "").trim();
+      if (localReply) {
+        addAgentMessage(localReply, "assistant", true, agentMarkupSpeechText(localReply));
+      } else {
+        const noReplyMessage = localizedAgentReply(
+          "Jawab taiyaar nahi ho saka. Dobara koshish karein.",
+          "I couldn't generate a reply. Please try again.",
+          "जवाब तैयार नहीं हो सका। कृपया फिर से कोशिश करें।"
+        );
+        addAgentMessage(noReplyMessage, "assistant", true, noReplyMessage);
+      }
     } finally {
       typing.remove();
       if (assistantTypingIndicator === typing) assistantTypingIndicator = null;
