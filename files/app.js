@@ -3189,18 +3189,7 @@ document.getElementById("agentForm").addEventListener("submit", (event) => {
       if (replySequence !== assistantReplySequence || error.name === "AbortError") return;
       assistantConversationHistory = [];
       const localReply = generateAgentReply(query);
-      const errorHeading = localizedAgentReply(
-        "Local AI request poori nahi hui:",
-        "The local AI request could not be completed:",
-        "स्थानीय AI अनुरोध पूरा नहीं हो सका:"
-      );
-      const ruleLabel = localizedAgentReply("Rule-based reply", "Rule-based reply", "नियम-आधारित जवाब");
-      addAgentMessage(
-        `<strong>${errorHeading}</strong> ${escapeHTML(error.message)}<br><br><strong>${ruleLabel}</strong><br>${localReply}`,
-        "assistant",
-        true,
-        agentMarkupSpeechText(localReply)
-      );
+      addAgentMessage(localReply, "assistant", true, agentMarkupSpeechText(localReply));
     } finally {
       typing.remove();
       if (assistantTypingIndicator === typing) assistantTypingIndicator = null;
